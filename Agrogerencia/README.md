@@ -42,6 +42,39 @@ Implementação em **Java 25+** e **JavaFX** da **Primeira Etapa (Sprint 1)** do
 
 ---
 
+## Etapa 2 — CU03, CU04 e CU05 (Propriedade Rural, Talhões e Culturas Agrícolas)
+
+### Camada Model (`src/model`)
+- [`UnidadeMedidaArea`](src/model/UnidadeMedidaArea.java): Enumeração das unidades agrárias (`ha` e `alq`) para conversão oficial (`1 alq = 2,42 ha` — **F-01 / RF2.2**).
+- [`ConversorDecimal`](src/model/ConversorDecimal.java) (**GRASP Pure Fabrication**): Conversão e formatação decimal exata com `BigDecimal` e arredondamento `HALF_UP` (**RN-08 / RNF2.2**).
+- [`PropriedadeRural`](src/model/PropriedadeRural.java) (**GRASP Information Expert & Creator**): Representa a propriedade rural, realiza a conversão de área, calcula área ocupada/remanescente (**F-02**), valida capacidade territorial (**RN-01**) e gera códigos sequenciais `TAL-XX` (**RN-12**).
+- [`EstadoTalhao`](src/model/EstadoTalhao.java): Estados operacionais do talhão (`DISPONIVEL`, `PLANTIO_ATIVO`, `EM_DESCANSO`, `INATIVO` — **RN-13 / RF2.8**).
+- [`Talhao`](src/model/Talhao.java) (**GRASP Information Expert**): Encapsula dados do talhão, valida transições permitidas (`DISPONÍVEL ⇄ EM DESCANSO`), desativação lógica e bloqueio de exclusão física quando houver histórico (**RF2.8 / RN-09**).
+- [`CulturaAgricola`](src/model/CulturaAgricola.java) (**GRASP Information Expert**): Modela os parâmetros agronômicos da cultura com validação de dias entre `1` e `9999` (**RF3.4**) e suporte ao padrão *Item Specification* (`copiarEspecificacao()` — **RF3.3**).
+
+### Camada Repository (`src/repository`)
+- [`RepositorioPropriedadeRural`](src/repository/RepositorioPropriedadeRural.java) (**GRASP Pure Fabrication**): Persistência em `dados/propriedades_rurais.txt` com verificação de duplicidade e rollback em falha de gravação.
+- [`RepositorioTalhao`](src/repository/RepositorioTalhao.java) (**GRASP Pure Fabrication**): Persistência em `dados/talhoes.txt` vinculada às propriedades rurais, com reversão em memória em caso de falha (**RNF2.1**).
+- [`RepositorioCulturaAgricola`](src/repository/RepositorioCulturaAgricola.java) (**GRASP Pure Fabrication**): Persistência em `dados/culturas_agricolas.txt` com pré-carregamento das 6 culturas de referência do Apêndice 4.1 (`CUL-01` a `CUL-06` — **RF3.2**) e validação de unicidade Nome + Variedade (**RF3.5**).
+
+### Camada Controller (`src/controller`)
+- [`ResultadoOperacao`](src/controller/ResultadoOperacao.java) e [`DadosTalhoes`](src/controller/DadosTalhoes.java): Estruturas de retorno composto para os diagramas de colaboração.
+- [`ControladorDeCadastrarPropriedadeRural`](src/controller/ControladorDeCadastrarPropriedadeRural.java) (**GRASP Controller & Creator**): Coordena o **CU03 — Cadastrar Propriedade Rural**.
+- [`ControladorDeGerenciarTalhoes`](src/controller/ControladorDeGerenciarTalhoes.java) (**GRASP Controller**): Coordena o **CU04 — Gerenciar Talhões** (consultar, cadastrar, editar, desativar logicamente, tratar exclusão física com histórico e alterar estado operacional).
+- [`ControladorDeGerenciarCulturas`](src/controller/ControladorDeGerenciarCulturas.java) (**GRASP Controller & Creator**): Coordena o **CU05 — Gerenciar Culturas Agrícolas** (consultar catálogo, cadastrar nova variedade e editar parâmetros agronômicos).
+
+### Camada View em JavaFX (`src/view`)
+- [`EstiloAgroGestao`](src/view/EstiloAgroGestao.java) (**GRASP Pure Fabrication**): Componentes e estilos consistentes com a identidade visual do AGROGESTÃO.
+- [`CadastroPropriedadeInterface`](src/view/CadastroPropriedadeInterface.java): Tela do **CU03** (`solicitarCadastroPropriedade(...)`).
+- [`GerenciarTalhoesInterface`](src/view/GerenciarTalhoesInterface.java): Tela do **CU04** (`acessarTalhoes()`, `cadastrarTalhoes(...)`, `editarTalhao(...)`, `desativarTalhao(...)`, `excluirTalhao(...)`, `alterarEstadoTalhao(...)`).
+- [`GerenciarCulturasInterface`](src/view/GerenciarCulturasInterface.java): Tela do **CU05** (`acessarCulturas()`, `cadastrarCulturas(...)`, `editarCultura(...)`).
+- [`TelaPrincipalAgroGestao`](src/view/TelaPrincipalAgroGestao.java): Painel principal com navegação lateral entre Propriedade Rural, Talhões e Culturas Agrícolas.
+
+### Fluxo de Navegação
+Login (`SolicitacaoInterface`) / Cadastro e Termo LGPD (`CadastroInterface`) → Painel de Sessão Autenticada → Botão **"Acessar o Sistema →"** → [`TelaPrincipalAgroGestao`](src/view/TelaPrincipalAgroGestao.java).
+
+---
+
 ## 2. Como Executar
 
 ### Opção 1: Via Maven

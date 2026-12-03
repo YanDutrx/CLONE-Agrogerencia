@@ -1,0 +1,6 @@
+CUL-01|Milho|Híbrido|130|4|30|25|20|Sacas (60 kg)|true
+CUL-02|Soja|Convencional|115|5|35|20|21|Sacas (60 kg)|true
+CUL-03|Tomate|Mesa|90|2|14|10|7|Caixas (20 kg)|true
+CUL-04|Alface|Crespa|45|1|10|12|5|Caixas / Dúzias|true
+CUL-05|Feijão|Carioca|80|3|20|15|14|Sacas (60 kg)|true
+CUL-06|Mandioca|de Mesa|300|10|60|45|30|Toneladas|true

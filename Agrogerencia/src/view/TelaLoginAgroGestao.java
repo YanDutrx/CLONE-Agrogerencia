@@ -2,6 +2,9 @@ package view;
 
 import controller.ControladorDeAutenticarProdutorRural;
 import controller.ControladorDeCadastrarProdutorRural;
+import controller.ControladorDeCadastrarPropriedadeRural;
+import controller.ControladorDeGerenciarCulturas;
+import controller.ControladorDeGerenciarTalhoes;
 import javafx.application.Application;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -32,7 +35,10 @@ import model.AceiteTermo;
 import model.CodificadorSenha;
 import model.ProdutorRural;
 import repository.RepositorioAceiteTermo;
+import repository.RepositorioCulturaAgricola;
 import repository.RepositorioProdutorRural;
+import repository.RepositorioPropriedadeRural;
+import repository.RepositorioTalhao;
 
 import java.io.File;
 import java.nio.file.Paths;
@@ -55,15 +61,22 @@ public class TelaLoginAgroGestao extends Application {
 
     private RepositorioProdutorRural repositorioProdutorRural;
     private RepositorioAceiteTermo repositorioAceiteTermo;
+    private RepositorioPropriedadeRural repositorioPropriedadeRural;
+    private RepositorioTalhao repositorioTalhao;
+    private RepositorioCulturaAgricola repositorioCulturaAgricola;
     private CodificadorSenha codificadorSenha;
 
     private ControladorDeCadastrarProdutorRural controladorCadastro;
     private ControladorDeAutenticarProdutorRural controladorAutenticacao;
+    private ControladorDeCadastrarPropriedadeRural controladorCadastroPropriedade;
+    private ControladorDeGerenciarTalhoes controladorGerenciarTalhoes;
+    private ControladorDeGerenciarCulturas controladorGerenciarCulturas;
 
     private SolicitacaoInterface solicitacaoInterface;
     private CadastroInterface cadastroInterface;
     private StackPane containerDireitoCard;
     private Stage primaryStage;
+    private Scene cenaLogin;
 
     // Controla se o produtor já confirmou o Termo no primeiro acesso após login (RF1.7)
     private final Set<String> primeiroAcessoConfirmadoNaSessao = new HashSet<>();
@@ -76,6 +89,9 @@ public class TelaLoginAgroGestao extends Application {
         this.codificadorSenha = new CodificadorSenha();
         this.repositorioProdutorRural = new RepositorioProdutorRural();
         this.repositorioAceiteTermo = new RepositorioAceiteTermo(repositorioProdutorRural);
+        this.repositorioPropriedadeRural = new RepositorioPropriedadeRural();
+        this.repositorioTalhao = new RepositorioTalhao(repositorioPropriedadeRural);
+        this.repositorioCulturaAgricola = new RepositorioCulturaAgricola();
 
         this.controladorCadastro = new ControladorDeCadastrarProdutorRural(
                 repositorioProdutorRural,
@@ -85,6 +101,16 @@ public class TelaLoginAgroGestao extends Application {
         this.controladorAutenticacao = new ControladorDeAutenticarProdutorRural(
                 repositorioProdutorRural,
                 codificadorSenha
+        );
+        this.controladorCadastroPropriedade = new ControladorDeCadastrarPropriedadeRural(
+                repositorioPropriedadeRural
+        );
+        this.controladorGerenciarTalhoes = new ControladorDeGerenciarTalhoes(
+                repositorioPropriedadeRural,
+                repositorioTalhao
+        );
+        this.controladorGerenciarCulturas = new ControladorDeGerenciarCulturas(
+                repositorioCulturaAgricola
         );
 
         // Inicialização das Views do Diagrama de Classes (SolicitacaoInterface e CadastroInterface)
@@ -114,6 +140,7 @@ public class TelaLoginAgroGestao extends Application {
         layoutPrincipal.setCenter(areaCentral);
 
         Scene scene = new Scene(layoutPrincipal, 1180, 740);
+        this.cenaLogin = scene;
         stage.setTitle("AGROGESTÃO - Planejamento • Controle • Resultados (Sprint 1)");
         stage.setMinWidth(940);
         stage.setMinHeight(650);
@@ -536,6 +563,14 @@ public class TelaLoginAgroGestao extends Application {
                 criarLinhaDetalhe("Timestamp Domínio (ISO):", dataPersistencia)
         );
 
+        // Botão para acessar o painel principal do sistema (CU03, CU04 e CU05)
+        Button btnAcessarSistema = new Button("Acessar o Sistema  →");
+        btnAcessarSistema.setMaxWidth(Double.MAX_VALUE);
+        btnAcessarSistema.setPrefHeight(42);
+        btnAcessarSistema.setStyle("-fx-background-color: #23533B; -fx-text-fill: #FFFFFF; "
+                + "-fx-font-size: 14px; -fx-font-weight: bold; -fx-background-radius: 8; -fx-cursor: hand;");
+        btnAcessarSistema.setOnAction(e -> abrirTelaPrincipal(produtor));
+
         // Botão para revisar o Termo de Consentimento (permite testar também a recusa RF1.9)
         Button btnRevisarTermo = new Button("📄 Visualizar / Revisar Termo de Consentimento LGPD");
         btnRevisarTermo.setMaxWidth(Double.MAX_VALUE);
@@ -578,10 +613,29 @@ public class TelaLoginAgroGestao extends Application {
                 lblBoasVindas,
                 lblDescricao,
                 cardDados,
+                btnAcessarSistema,
                 btnRevisarTermo,
                 btnSair
         );
         return box;
+    }
+
+    private void abrirTelaPrincipal(ProdutorRural produtor) {
+        TelaPrincipalAgroGestao telaPrincipal = new TelaPrincipalAgroGestao(
+                produtor,
+                controladorCadastroPropriedade,
+                controladorGerenciarTalhoes,
+                controladorGerenciarCulturas,
+                () -> {
+                    controladorAutenticacao.encerrarSessao();
+                    primaryStage.setScene(cenaLogin);
+                    mostrarVisaoLogin();
+                    solicitacaoInterface.exibirMensagem("Sessão encerrada com segurança.", false);
+                }
+        );
+        double largura = primaryStage.getWidth() > 0 ? primaryStage.getWidth() : 1180;
+        double altura = primaryStage.getHeight() > 0 ? primaryStage.getHeight() : 740;
+        primaryStage.setScene(new Scene(telaPrincipal, largura, altura));
     }
 
     private HBox criarLinhaDetalhe(String rotulo, String valor) {
