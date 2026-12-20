@@ -1,1 +1,2 @@
 PROP-001|joaopedroblpedroso@gmail.com|Sítio do pedroso|Rua do Joao 123|Presidente Prudente|SP|10.00
+PROP-002|pedroso@gmail.com|sitio do joao|ppb, 123'|Prudente|SP|25.00

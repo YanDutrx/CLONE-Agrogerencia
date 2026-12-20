@@ -3,8 +3,12 @@ package view;
 import controller.ControladorDeAutenticarProdutorRural;
 import controller.ControladorDeCadastrarProdutorRural;
 import controller.ControladorDeCadastrarPropriedadeRural;
+import controller.ControladorDeCustosEFechamento;
 import controller.ControladorDeGerenciarCulturas;
 import controller.ControladorDeGerenciarTalhoes;
+import controller.ControladorDeIndicadoresEDashboard;
+import controller.ControladorDeManejosEPrazos;
+import controller.ControladorDePlantios;
 import javafx.application.Application;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -33,9 +37,14 @@ import javafx.scene.shape.SVGPath;
 import javafx.stage.Stage;
 import model.AceiteTermo;
 import model.CodificadorSenha;
+import model.MotorDePrazos;
 import model.ProdutorRural;
 import repository.RepositorioAceiteTermo;
 import repository.RepositorioCulturaAgricola;
+import repository.RepositorioDespesaPlantio;
+import repository.RepositorioManejoAgricola;
+import repository.RepositorioPlantio;
+import repository.RepositorioPrecipitacao;
 import repository.RepositorioProdutorRural;
 import repository.RepositorioPropriedadeRural;
 import repository.RepositorioTalhao;
@@ -64,13 +73,22 @@ public class TelaLoginAgroGestao extends Application {
     private RepositorioPropriedadeRural repositorioPropriedadeRural;
     private RepositorioTalhao repositorioTalhao;
     private RepositorioCulturaAgricola repositorioCulturaAgricola;
+    private RepositorioPlantio repositorioPlantio;
+    private RepositorioManejoAgricola repositorioManejoAgricola;
+    private RepositorioPrecipitacao repositorioPrecipitacao;
+    private RepositorioDespesaPlantio repositorioDespesaPlantio;
     private CodificadorSenha codificadorSenha;
+    private MotorDePrazos motorDePrazos;
 
     private ControladorDeCadastrarProdutorRural controladorCadastro;
     private ControladorDeAutenticarProdutorRural controladorAutenticacao;
     private ControladorDeCadastrarPropriedadeRural controladorCadastroPropriedade;
     private ControladorDeGerenciarTalhoes controladorGerenciarTalhoes;
     private ControladorDeGerenciarCulturas controladorGerenciarCulturas;
+    private ControladorDePlantios controladorPlantios;
+    private ControladorDeManejosEPrazos controladorManejosEPrazos;
+    private ControladorDeCustosEFechamento controladorCustosEFechamento;
+    private ControladorDeIndicadoresEDashboard controladorIndicadoresEDashboard;
 
     private SolicitacaoInterface solicitacaoInterface;
     private CadastroInterface cadastroInterface;
@@ -92,6 +110,11 @@ public class TelaLoginAgroGestao extends Application {
         this.repositorioPropriedadeRural = new RepositorioPropriedadeRural();
         this.repositorioTalhao = new RepositorioTalhao(repositorioPropriedadeRural);
         this.repositorioCulturaAgricola = new RepositorioCulturaAgricola();
+        this.repositorioPlantio = new RepositorioPlantio();
+        this.repositorioManejoAgricola = new RepositorioManejoAgricola();
+        this.repositorioPrecipitacao = new RepositorioPrecipitacao();
+        this.repositorioDespesaPlantio = new RepositorioDespesaPlantio();
+        this.motorDePrazos = new MotorDePrazos();
 
         this.controladorCadastro = new ControladorDeCadastrarProdutorRural(
                 repositorioProdutorRural,
@@ -111,6 +134,33 @@ public class TelaLoginAgroGestao extends Application {
         );
         this.controladorGerenciarCulturas = new ControladorDeGerenciarCulturas(
                 repositorioCulturaAgricola
+        );
+        this.controladorPlantios = new ControladorDePlantios(
+                repositorioPropriedadeRural,
+                repositorioTalhao,
+                repositorioCulturaAgricola,
+                repositorioPlantio
+        );
+        this.controladorManejosEPrazos = new ControladorDeManejosEPrazos(
+                repositorioPropriedadeRural,
+                repositorioPlantio,
+                repositorioManejoAgricola,
+                repositorioPrecipitacao,
+                motorDePrazos
+        );
+        this.controladorCustosEFechamento = new ControladorDeCustosEFechamento(
+                repositorioPropriedadeRural,
+                repositorioTalhao,
+                repositorioPlantio,
+                repositorioManejoAgricola,
+                repositorioDespesaPlantio
+        );
+        this.controladorIndicadoresEDashboard = new ControladorDeIndicadoresEDashboard(
+                repositorioPropriedadeRural,
+                repositorioPlantio,
+                repositorioDespesaPlantio,
+                repositorioPrecipitacao,
+                motorDePrazos
         );
 
         // Inicialização das Views do Diagrama de Classes (SolicitacaoInterface e CadastroInterface)
@@ -141,7 +191,7 @@ public class TelaLoginAgroGestao extends Application {
 
         Scene scene = new Scene(layoutPrincipal, 1180, 740);
         this.cenaLogin = scene;
-        stage.setTitle("AGROGESTÃO - Planejamento • Controle • Resultados (Sprint 1)");
+        stage.setTitle("AGROGESTÃO - Planejamento • Controle • Resultados");
         stage.setMinWidth(940);
         stage.setMinHeight(650);
         stage.setScene(scene);
@@ -626,6 +676,10 @@ public class TelaLoginAgroGestao extends Application {
                 controladorCadastroPropriedade,
                 controladorGerenciarTalhoes,
                 controladorGerenciarCulturas,
+                controladorPlantios,
+                controladorManejosEPrazos,
+                controladorCustosEFechamento,
+                controladorIndicadoresEDashboard,
                 () -> {
                     controladorAutenticacao.encerrarSessao();
                     primaryStage.setScene(cenaLogin);

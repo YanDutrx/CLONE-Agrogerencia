@@ -139,6 +139,15 @@ public class Talhao {
         this.quantidadePlantiosVinculados++;
     }
 
+    /**
+     * Decrementa o contador de plantios vinculados para rollback atômico em falha de implantação (CU06 / RNF2.1).
+     */
+    public void desfazerPlantioVinculado() {
+        if (this.quantidadePlantiosVinculados > 0) {
+            this.quantidadePlantiosVinculados--;
+        }
+    }
+
     public String getCodigo() {
         return codigo;
     }

@@ -75,6 +75,32 @@ Login (`SolicitacaoInterface`) / Cadastro e Termo LGPD (`CadastroInterface`) →
 
 ---
 
+## Etapa Final — CU06 a CU15 (Plantios, Motor de Prazos, Manejos, Chuvas, Custos, Fechamento de Safra e Dashboard)
+
+### Camada Model (`src/model`)
+- [`ConversorData`](src/model/ConversorData.java) (**GRASP Pure Fabrication**): Conversão e formatação estrita de datas no padrão brasileiro (`DD/MM/AAAA`) e ISO (`AAAA-MM-DD`).
+- [`StatusPlantio`](src/model/StatusPlantio.java), [`TipoManejo`](src/model/TipoManejo.java), [`UnidadeInsumo`](src/model/UnidadeInsumo.java), [`CategoriaDespesa`](src/model/CategoriaDespesa.java) e [`NivelUrgenciaAviso`](src/model/NivelUrgenciaAviso.java) (classificação: `< 0` Atrasado, `0–3` Urgente, `4–7` Iminente, `> 7` No Prazo).
+- [`Plantio`](src/model/Plantio.java) (**GRASP Information Expert**): Cópia congelada da especificação da cultura (**RF3.3** — *Item Specification*), projeção de colheita (**F-03**), datas de manejo, fechamento de safra, sinistro e fórmulas **F-08, F-09, F-10** com `BigDecimal` (**RN-08**).
+- [`ManejoAgricola`](src/model/ManejoAgricola.java), [`PrecipitacaoPluviometrica`](src/model/PrecipitacaoPluviometrica.java), [`DespesaPlantio`](src/model/DespesaPlantio.java) e [`AvisoPrazo`](src/model/AvisoPrazo.java).
+- [`MotorDePrazos`](src/model/MotorDePrazos.java) (**GRASP Pure Fabrication**): Contagens regressivas de colheita, adubação, defensivos e irrigação com amortecimento pluviométrico (`>= 10 mm` — **F-04 / RN-05**).
+
+### Camada Repository (`src/repository`)
+- [`RepositorioPlantio`](src/repository/RepositorioPlantio.java) (`dados/plantios.txt`), [`RepositorioManejoAgricola`](src/repository/RepositorioManejoAgricola.java) (`dados/manejos_agricolas.txt`), [`RepositorioPrecipitacao`](src/repository/RepositorioPrecipitacao.java) (`dados/precipitacoes.txt`) e [`RepositorioDespesaPlantio`](src/repository/RepositorioDespesaPlantio.java) (`dados/despesas_plantio.txt`).
+
+### Camada Controller (`src/controller`)
+- [`ControladorDePlantios`](src/controller/ControladorDePlantios.java) (**CU06, CU07, CU11**): Implantação atômica de plantios, ajuste manual da previsão de colheita e encerramento por sinistro (100%).
+- [`ControladorDeManejosEPrazos`](src/controller/ControladorDeManejosEPrazos.java) (**CU08, CU09, CU10**): Quadro de avisos ordenado por urgência, apontamento de manejos com recálculo de prazos (**RF6.1**) e registro de chuvas com amortecimento de irrigação.
+- [`ControladorDeCustosEFechamento`](src/controller/ControladorDeCustosEFechamento.java) (**CU12, CU13**): Apropriação de despesas (**F-07**), conferência de carência fitossanitária (**RF7.5 / RN-07**) e fechamento atômico de safra.
+- [`ControladorDeIndicadoresEDashboard`](src/controller/ControladorDeIndicadoresEDashboard.java) (**CU14, CU15**): Indicadores produtivos/financeiros por safra e dashboard consolidado com filtros (**RF8.4**).
+
+### Camada View em JavaFX (`src/view`)
+- [`DashboardGerencialInterface`](src/view/DashboardGerencialInterface.java) (**CU15**), [`PlantiosInterface`](src/view/PlantiosInterface.java) (**CU06, CU07, CU11**), [`QuadroAvisosInterface`](src/view/QuadroAvisosInterface.java) (**CU08**), [`ManejosEChuvasInterface`](src/view/ManejosEChuvasInterface.java) (**CU09, CU10**), [`CustosEFechamentoInterface`](src/view/CustosEFechamentoInterface.java) (**CU12, CU13**) e [`IndicadoresSafraInterface`](src/view/IndicadoresSafraInterface.java) (**CU14**).
+
+### Mapa Completo de Casos de Uso
+CU01 Cadastro de Produtor • CU02 Autenticação • CU03 Propriedade Rural • CU04 Talhões • CU05 Culturas Agrícolas • CU06 Implantar Plantio • CU07 Ajustar Previsão de Colheita • CU08 Quadro de Avisos e Prazos • CU09 Registrar Manejo Agrícola • CU10 Registrar Precipitação • CU11 Encerrar Plantio por Sinistro • CU12 Registrar Despesa • CU13 Fechamento de Safra • CU14 Indicadores da Safra • CU15 Dashboard Gerencial.
+
+---
+
 ## 2. Como Executar
 
 ### Opção 1: Via Maven

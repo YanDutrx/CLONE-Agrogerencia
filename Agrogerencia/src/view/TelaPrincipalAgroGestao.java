@@ -1,8 +1,12 @@
 package view;
 
 import controller.ControladorDeCadastrarPropriedadeRural;
+import controller.ControladorDeCustosEFechamento;
 import controller.ControladorDeGerenciarCulturas;
 import controller.ControladorDeGerenciarTalhoes;
+import controller.ControladorDeIndicadoresEDashboard;
+import controller.ControladorDeManejosEPrazos;
+import controller.ControladorDePlantios;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -20,30 +24,52 @@ import model.ProdutorRural;
 
 /**
  * Painel principal do sistema AGROGESTÃO exibido após autenticação e aceite formal do Termo LGPD.
- * Integra a navegação entre os Casos de Uso da Etapa 2:
- * - CU03: Cadastrar Propriedade Rural ({@link CadastroPropriedadeInterface})
- * - CU04: Gerenciar Talhões ({@link GerenciarTalhoesInterface})
- * - CU05: Gerenciar Culturas Agrícolas ({@link GerenciarCulturasInterface})
+ * Integra a navegação entre todos os Casos de Uso operacionais (CU03 a CU15):
+ * - Dashboard Gerencial (CU15)
+ * - Propriedade Rural (CU03)
+ * - Talhões (CU04)
+ * - Culturas Agrícolas (CU05)
+ * - Plantios (CU06, CU07, CU11)
+ * - Quadro de Avisos e Prazos (CU08)
+ * - Manejos e Chuvas (CU09, CU10)
+ * - Custos e Fechamento de Safra (CU12, CU13)
+ * - Indicadores da Safra (CU14)
  */
 public class TelaPrincipalAgroGestao extends BorderPane {
 
     private final ProdutorRural produtor;
     private final Runnable acaoSair;
 
+    private final DashboardGerencialInterface viewDashboard;
     private final CadastroPropriedadeInterface viewPropriedade;
     private final GerenciarTalhoesInterface viewTalhoes;
     private final GerenciarCulturasInterface viewCulturas;
+    private final PlantiosInterface viewPlantios;
+    private final QuadroAvisosInterface viewQuadroAvisos;
+    private final ManejosEChuvasInterface viewManejosEChuvas;
+    private final CustosEFechamentoInterface viewCustosEFechamento;
+    private final IndicadoresSafraInterface viewIndicadores;
 
     private ScrollPane scrollConteudo;
+    private Button btnNavDashboard;
     private Button btnNavPropriedade;
     private Button btnNavTalhoes;
     private Button btnNavCulturas;
+    private Button btnNavPlantios;
+    private Button btnNavQuadroAvisos;
+    private Button btnNavManejosEChuvas;
+    private Button btnNavCustosEFechamento;
+    private Button btnNavIndicadores;
 
     public TelaPrincipalAgroGestao(
             ProdutorRural produtor,
             ControladorDeCadastrarPropriedadeRural controladorPropriedade,
             ControladorDeGerenciarTalhoes controladorTalhoes,
             ControladorDeGerenciarCulturas controladorCulturas,
+            ControladorDePlantios controladorPlantios,
+            ControladorDeManejosEPrazos controladorManejosEPrazos,
+            ControladorDeCustosEFechamento controladorCustosEFechamento,
+            ControladorDeIndicadoresEDashboard controladorIndicadoresEDashboard,
             Runnable acaoSair) {
 
         this.produtor = produtor;
@@ -51,10 +77,20 @@ public class TelaPrincipalAgroGestao extends BorderPane {
 
         controladorPropriedade.definirProdutorLogado(produtor);
         controladorTalhoes.definirProdutorLogado(produtor);
+        controladorPlantios.definirProdutorLogado(produtor);
+        controladorManejosEPrazos.definirProdutorLogado(produtor);
+        controladorCustosEFechamento.definirProdutorLogado(produtor);
+        controladorIndicadoresEDashboard.definirProdutorLogado(produtor);
 
+        this.viewDashboard = new DashboardGerencialInterface(controladorIndicadoresEDashboard);
         this.viewPropriedade = new CadastroPropriedadeInterface(controladorPropriedade);
         this.viewTalhoes = new GerenciarTalhoesInterface(controladorTalhoes);
         this.viewCulturas = new GerenciarCulturasInterface(controladorCulturas);
+        this.viewPlantios = new PlantiosInterface(controladorPlantios);
+        this.viewQuadroAvisos = new QuadroAvisosInterface(controladorManejosEPrazos);
+        this.viewManejosEChuvas = new ManejosEChuvasInterface(controladorManejosEPrazos);
+        this.viewCustosEFechamento = new CustosEFechamentoInterface(controladorCustosEFechamento);
+        this.viewIndicadores = new IndicadoresSafraInterface(controladorIndicadoresEDashboard);
 
         inicializarLayout();
     }
@@ -70,8 +106,8 @@ public class TelaPrincipalAgroGestao extends BorderPane {
 
         this.setCenter(scrollConteudo);
 
-        // Tela inicial: Propriedade Rural (CU03)
-        exibirPropriedadeRural();
+        // Tela inicial: Dashboard Gerencial (CU15)
+        exibirDashboard();
     }
 
     private HBox criarBarraSuperior() {
@@ -112,10 +148,10 @@ public class TelaPrincipalAgroGestao extends BorderPane {
     }
 
     private VBox criarBarraLateral() {
-        VBox sidebar = new VBox(8);
-        sidebar.setPrefWidth(230);
-        sidebar.setMinWidth(230);
-        sidebar.setPadding(new Insets(20, 14, 20, 14));
+        VBox sidebar = new VBox(6);
+        sidebar.setPrefWidth(235);
+        sidebar.setMinWidth(235);
+        sidebar.setPadding(new Insets(18, 12, 18, 12));
         sidebar.setStyle("-fx-background-color: " + EstiloAgroGestao.COR_FUNDO_CLARO
                 + "; -fx-border-color: #D6E1D7; -fx-border-width: 0 1 0 0;");
 
@@ -123,24 +159,53 @@ public class TelaPrincipalAgroGestao extends BorderPane {
         lblMenu.setStyle("-fx-text-fill: " + EstiloAgroGestao.COR_TEXTO_SECUNDARIO
                 + "; -fx-font-size: 11px; -fx-font-weight: bold; -fx-padding: 0 0 6 8;");
 
+        btnNavDashboard = criarBotaoNavegacao("Dashboard Gerencial");
         btnNavPropriedade = criarBotaoNavegacao("Propriedade Rural");
         btnNavTalhoes = criarBotaoNavegacao("Talhões");
         btnNavCulturas = criarBotaoNavegacao("Culturas Agrícolas");
+        btnNavPlantios = criarBotaoNavegacao("Plantios");
+        btnNavQuadroAvisos = criarBotaoNavegacao("Quadro de Avisos");
+        btnNavManejosEChuvas = criarBotaoNavegacao("Manejos e Chuvas");
+        btnNavCustosEFechamento = criarBotaoNavegacao("Custos e Fechamento");
+        btnNavIndicadores = criarBotaoNavegacao("Indicadores da Safra");
 
+        btnNavDashboard.setOnAction(e -> exibirDashboard());
         btnNavPropriedade.setOnAction(e -> exibirPropriedadeRural());
         btnNavTalhoes.setOnAction(e -> exibirTalhoes());
         btnNavCulturas.setOnAction(e -> exibirCulturas());
+        btnNavPlantios.setOnAction(e -> exibirPlantios());
+        btnNavQuadroAvisos.setOnAction(e -> exibirQuadroAvisos());
+        btnNavManejosEChuvas.setOnAction(e -> exibirManejosEChuvas());
+        btnNavCustosEFechamento.setOnAction(e -> exibirCustosEFechamento());
+        btnNavIndicadores.setOnAction(e -> exibirIndicadores());
 
-        sidebar.getChildren().addAll(lblMenu, btnNavPropriedade, btnNavTalhoes, btnNavCulturas);
+        sidebar.getChildren().addAll(
+                lblMenu,
+                btnNavDashboard,
+                btnNavPropriedade,
+                btnNavTalhoes,
+                btnNavCulturas,
+                btnNavPlantios,
+                btnNavQuadroAvisos,
+                btnNavManejosEChuvas,
+                btnNavCustosEFechamento,
+                btnNavIndicadores
+        );
         return sidebar;
     }
 
     private Button criarBotaoNavegacao(String texto) {
         Button btn = new Button(texto);
         btn.setMaxWidth(Double.MAX_VALUE);
-        btn.setPrefHeight(42);
+        btn.setPrefHeight(40);
         btn.setAlignment(Pos.CENTER_LEFT);
         return btn;
+    }
+
+    private void exibirDashboard() {
+        viewDashboard.atualizar();
+        definirConteudoCentral(viewDashboard);
+        atualizarEstiloBotoes(btnNavDashboard);
     }
 
     private void exibirPropriedadeRural() {
@@ -161,6 +226,36 @@ public class TelaPrincipalAgroGestao extends BorderPane {
         atualizarEstiloBotoes(btnNavCulturas);
     }
 
+    private void exibirPlantios() {
+        viewPlantios.atualizar();
+        definirConteudoCentral(viewPlantios);
+        atualizarEstiloBotoes(btnNavPlantios);
+    }
+
+    private void exibirQuadroAvisos() {
+        viewQuadroAvisos.atualizar();
+        definirConteudoCentral(viewQuadroAvisos);
+        atualizarEstiloBotoes(btnNavQuadroAvisos);
+    }
+
+    private void exibirManejosEChuvas() {
+        viewManejosEChuvas.atualizar();
+        definirConteudoCentral(viewManejosEChuvas);
+        atualizarEstiloBotoes(btnNavManejosEChuvas);
+    }
+
+    private void exibirCustosEFechamento() {
+        viewCustosEFechamento.atualizar();
+        definirConteudoCentral(viewCustosEFechamento);
+        atualizarEstiloBotoes(btnNavCustosEFechamento);
+    }
+
+    private void exibirIndicadores() {
+        viewIndicadores.atualizar();
+        definirConteudoCentral(viewIndicadores);
+        atualizarEstiloBotoes(btnNavIndicadores);
+    }
+
     private void definirConteudoCentral(Node conteudo) {
         VBox wrapper = new VBox(conteudo);
         wrapper.setPadding(new Insets(24));
@@ -170,14 +265,19 @@ public class TelaPrincipalAgroGestao extends BorderPane {
 
     private void atualizarEstiloBotoes(Button ativo) {
         String estiloAtivo = "-fx-background-color: " + EstiloAgroGestao.COR_PRIMARIA + "; -fx-text-fill: #FFFFFF; "
-                + "-fx-font-size: 13.5px; -fx-font-weight: bold; -fx-background-radius: 8; "
+                + "-fx-font-size: 13px; -fx-font-weight: bold; -fx-background-radius: 8; "
                 + "-fx-padding: 0 14 0 14; -fx-cursor: hand;";
         String estiloInativo = "-fx-background-color: transparent; -fx-text-fill: " + EstiloAgroGestao.COR_TITULO + "; "
-                + "-fx-font-size: 13.5px; -fx-font-weight: bold; -fx-background-radius: 8; "
+                + "-fx-font-size: 13px; -fx-font-weight: bold; -fx-background-radius: 8; "
                 + "-fx-padding: 0 14 0 14; -fx-cursor: hand;";
 
-        btnNavPropriedade.setStyle(ativo == btnNavPropriedade ? estiloAtivo : estiloInativo);
-        btnNavTalhoes.setStyle(ativo == btnNavTalhoes ? estiloAtivo : estiloInativo);
-        btnNavCulturas.setStyle(ativo == btnNavCulturas ? estiloAtivo : estiloInativo);
+        Button[] botoes = {
+                btnNavDashboard, btnNavPropriedade, btnNavTalhoes, btnNavCulturas,
+                btnNavPlantios, btnNavQuadroAvisos, btnNavManejosEChuvas,
+                btnNavCustosEFechamento, btnNavIndicadores
+        };
+        for (Button btn : botoes) {
+            btn.setStyle(btn == ativo ? estiloAtivo : estiloInativo);
+        }
     }
 }
